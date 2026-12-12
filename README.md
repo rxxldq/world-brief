@@ -1,6 +1,6 @@
 # World Brief
 
-There are many AI briefing systems, but this one helps you see things a little more objectively. Its weekly review brings together voices from across the political spectrum—left, right and beyond—regardless of nationality. Where possible, it also identifies their funding sources, helping you better understand whose interests they speak for. It also offers automatic translation into English and other languages, helping readers check the original text and compare different perspectives.
+There are many AI briefing systems. This one helps you see things a little more objectively. The weekly review collects voices from the left, the right and elsewhere, from any country. Where possible it also names their funding sources, so you can tell whose interests they speak for. It translates into English and other languages automatically, so readers can check the original text and compare viewpoints.
 
 [![CI](https://github.com/rxxldq/world-brief/actions/workflows/ci.yml/badge.svg)](https://github.com/rxxldq/world-brief/actions/workflows/ci.yml) [![Website](https://github.com/rxxldq/world-brief/actions/workflows/pages.yml/badge.svg)](https://github.com/rxxldq/world-brief/actions/workflows/pages.yml)
 
@@ -25,7 +25,7 @@ Requires **Node.js 22 or later** on Windows, macOS or Linux. No runtime packages
 | Scheduling | Windows Task Scheduler, Linux cron and macOS launchd exports; daily briefs every day by default |
 | Verification | Automated tests, privacy checks and CI across three operating systems and Node 22/24 |
 
-The repository contains the reusable tool. The linked website demonstrates its reader with fictional data; it is not a hosted live-news or AI service.
+The repository contains the reusable tool. The linked website shows its reader with fictional data. It does not host live news or an AI service.
 
 ## Try the offline demo
 
