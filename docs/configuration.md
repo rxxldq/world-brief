@@ -5,10 +5,12 @@ Copy `config.example.json` through `init`; do not commit your local config. Runt
 | Field | Meaning |
 | --- | --- |
 | `locale` | `en` or `zh`; reader UI, archive, push headings and generation language |
+| `detail` | `concise`, `standard` (default), or `detailed`; controls the scope of new generation. `run --detail` overrides it for that run. |
 | `timezone` | IANA timezone for date labels and daily question budget; default `UTC` |
 | `outRoot` | Generated briefs/archive root, relative to config file or absolute |
 | `topics` | Non-empty topic names used in the research request |
-| `provider.type` | `disabled` (default) or `command` |
+| `provider.type` | `disabled` (default), `command`, or `ollama` |
+| `provider.model` | Installed local model name when `provider.type` is `ollama` |
 | `provider.executable`, `args` | Executable and literal arguments; never a shell command string |
 | `provider.timeoutMs` | 100–900000 ms; default 150000 |
 | `ask.enabled`, `port`, `maxPerDay` | Opt-in question API, loopback port, attempted questions per calendar day |
@@ -25,6 +27,8 @@ No provider configuration or translation API key is required. Generated pages in
 
 ## Provider contract
 
+With `provider.type: "ollama"`, `check-ai` only lists models on `127.0.0.1:11434`. Generation needs `run --sources FILE`, a JSON array of dated public records. The local model receives those excerpts on the same loopback service, with no web-search tool. The renderer accepts output citations only if the supplied records contain the URLs. Use the command provider below if the model itself must search for current news.
+
 World Brief spawns a single executable without a shell, in a temporary empty working directory. It inherits your environment so you can supply credentials through the provider's supported secret mechanisms. It does not inspect credentials or store provider stderr. Successful stdout is limited to 2 MiB; timeouts, empty output, invalid JSON or a nonzero exit reject the run. The CLI does not retry automatically or substitute another model. All fixture tests use a fake command, never a live subscription.
 
 Each invocation receives one JSON object on stdin:
@@ -36,6 +40,7 @@ Each invocation receives one JSON object on stdin:
   "date": "2025-01-15",
   "window": "2025-01-12 ~ 2025-01-15",
   "locale": "en",
+  "detail": "standard",
   "topics": ["Diplomacy", "AI"],
   "prompt": "Research instructions and required JSON structure supplied by World Brief"
 }

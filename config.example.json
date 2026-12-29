@@ -1,10 +1,12 @@
 {
   "locale": "en",
+  "detail": "standard",
   "timezone": "UTC",
   "outRoot": ".world-brief/briefs",
   "topics": ["World affairs and conflicts", "Diplomacy", "AI", "Markets"],
   "provider": {
     "type": "disabled",
+    "model": "",
     "executable": "",
     "args": [],
     "timeoutMs": 150000

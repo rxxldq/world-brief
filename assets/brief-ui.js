@@ -3,6 +3,7 @@
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const data = JSON.parse($('#wb-data').textContent), t = data.t;
   const items = $$('details.item'), toc = $('#toc'), ask = $('#ask'), log = $('#ask-log');
+  if (data.mode === 'static' && typeof window !== 'undefined' && window.self !== window.top) document.documentElement.dataset.demoEmbedded = '';
   const served = data.mode !== 'static' && (location.protocol === 'http:' || location.protocol === 'https:');
   const histories = new Map(); let current = -1, cursor = -1, busy = false, fontSize = 16;
   try { fontSize = Number(localStorage.getItem('wb.fs')) || 16; } catch { /* file mode may disable storage */ }
@@ -11,7 +12,7 @@
     try { localStorage.setItem('wb.fs', String(fontSize)); } catch { /* optional preference */ }
   }
   setFont(fontSize); $('#b-fm').onclick = () => setFont(fontSize - 1); $('#b-fp').onclick = () => setFont(fontSize + 1);
-  items.forEach(d => { d.open = innerWidth >= 700; });
+  items.forEach(d => { d.open = data.expanded === true || innerWidth >= 700; });
   function sync() { $('#b-all').textContent = items.every(d => d.open || d.hidden) ? t.collapse : t.expand; }
   $('#b-all').onclick = () => { const open = !items.every(d => d.open || d.hidden); items.forEach(d => { if (!d.hidden) d.open = open; }); sync(); };
   items.forEach(d => d.addEventListener('toggle', sync)); sync();

@@ -10,9 +10,9 @@ There are many AI briefing systems. This one helps you see things a little more 
 
 [Using the reader](https://rxxldq.club/world-brief/usage.en.html) · [中文使用说明](https://rxxldq.club/world-brief/usage.zh.html)
 
-The public preview contains fictional examples only. Research generation and direct AI questions run on your own computer. To build the same static preview locally, run `npm run build:demo`; output is `.world-brief/site/`.
+The public preview uses the same reader and fictional examples only. Choose a daily or weekly edition, language and detail level. To generate your own brief, connect your own AI on your computer. To build the static preview locally, run `npm run build:demo`; output is `.world-brief/site/`.
 
-Requires **Node.js 22 or later** on Windows, macOS or Linux. No runtime packages, account or API key are required for offline use. Live research uses a command provider you explicitly configure.
+Requires **Node.js 22 or later** on Windows, macOS or Linux. Reading and importing require no runtime packages, account or API key. Generation requires either a locally connected Ollama model with your supplied public sources, or a research-capable command provider you configure.
 
 ## What it does
 
@@ -64,6 +64,21 @@ If native translation is unavailable, a public HTTPS page can be opened in [Goog
 `run`, `serve`, `schedule`, and `push --send` accept `--config FILE`. A relative `outRoot` is resolved against the configuration file, not your shell directory. Imported dates come from the fixture; generated dates use your configured timezone. An explicit date/kind must agree with the JSON. An existing dated brief is preserved, and concurrent runs share an exclusive lock.
 
 ## Live research and questions
+
+### Local Ollama with your own public source file
+
+With [Ollama](https://docs.ollama.com/quickstart) running and a model downloaded, create a separate configuration. Replace `MODEL` with the installed model name.
+
+```text
+node bin/world-brief.mjs init --config ollama.json --ollama-model MODEL --detail standard
+node bin/world-brief.mjs check-ai --config ollama.json
+node bin/world-brief.mjs run --config ollama.json --sources public-sources.json --detail standard
+node bin/world-brief.mjs serve --config ollama.json
+```
+
+The source file accepts up to 24 public records, and the full request has an 11,500-byte limit. If it is too long, use fewer records or shorter excerpts. Each record has `url`, `title`, `publisher`, `published` (`YYYY-MM-DD`) and `excerpt`. [Fictional format example](examples/sources.fictional.json). Summarization stays in the local Ollama instance and output citations must come from those records. `--detail concise|standard|detailed` overrides the configuration for generation. Existing and imported issues retain their original detail.
+
+### A research-capable command under your account
 
 Default `provider.type` is `disabled`. Set it to `command` and configure `executable` and `args` for an installed program that accepts a single JSON request on stdin. Requests contain a `task` (`generate` or `ask`) and a `prompt`. For generation, stdout must be exactly one brief JSON object; for questions, stdout must be plain text. See [the provider contract](docs/configuration.md#provider-contract) for a Claude CLI example and the JSON schema. No provider is executed by installation, rendering, tests, scheduling export or previewing notifications.
 
