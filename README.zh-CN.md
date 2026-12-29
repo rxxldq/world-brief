@@ -10,11 +10,22 @@ ai简报系统很多，但这个会让你更客观一点，每周周评包含各
 
 [在线使用说明](https://rxxldq.club/world-brief/usage.zh.html) · [English guide](https://rxxldq.club/world-brief/usage.en.html)
 
-公开页面只展示虚构示例。真实简报生成和直接 AI 问答在自己的电脑上运行。`npm run build:demo` 可在本机生成相同预览，输出到 `.world-brief/site/`。
+公开页面用同一套阅读器展示虚构示例，可以切换日报、周评、中英和简明、标准、详尽。真实简报生成和直接 AI 问答在自己的电脑上运行。`npm run build:demo` 可在本机生成相同预览，输出到 `.world-brief/site/`。
 
 需要 Windows、macOS 或 Linux 和 Node.js 22 以上版本。离线流程没有第三方运行依赖，无需模型账号、额度遥测或外部模型路由。
 
 ## 功能与实现
+
+已有 [Ollama](https://docs.ollama.com/quickstart) 和下载好的模型时，把 `MODEL` 换成模型名，在仓库目录运行：
+
+```text
+node bin/world-brief.mjs init --config ollama.json --locale zh --ollama-model MODEL
+node bin/world-brief.mjs check-ai --config ollama.json
+node bin/world-brief.mjs run --config ollama.json --sources public-sources.json --detail standard
+node bin/world-brief.mjs serve --config ollama.json
+```
+
+`check-ai` 只检查本地连接和已安装模型。照[虚构格式示例](examples/sources.fictional.json)准备自己的公开材料。材料最多 24 条，完整请求上限为 11,500 字节，超出时可减少条数或缩短摘录。Ollama 在本机按材料生成；需要模型自行检索新闻时，使用支持搜索的本机命令提供方，由官方客户端处理自己的登录和额度。已有简报和导入内容保留原样。
 
 | 范围 | 实现 |
 | --- | --- |

@@ -9,12 +9,15 @@ import { buildPush, sendPush } from '../src/push.mjs';
 import { writeSchedules } from '../src/schedule.mjs';
 import { startServer } from '../src/server.mjs';
 import { commandStrings, localizeDiagnostic } from '../src/i18n.mjs';
+import { readDetail } from '../src/detail.mjs';
+import { checkLocalAi } from '../src/local-ai.mjs';
 
 let outputLocale = 'en';
 const help = t => `World Brief — ${t.cliIntro}
 ${t.cliUsage}: node bin/world-brief.mjs <command> [arguments]
-  init [--config config.json] [--locale en|zh]
-  run [--config config.json] [--kind daily|weekly] [--input brief.json] [--date YYYY-MM-DD] [--due]
+  init [--config config.json] [--locale en|zh] [--detail concise|standard|detailed] [--ollama-model NAME]
+  check-ai [--config config.json]
+  run [--config config.json] [--kind daily|weekly] [--input brief.json | --sources sources.json] [--detail concise|standard|detailed] [--date YYYY-MM-DD] [--due]
   validate <brief-dir> [--locale en|zh]
   render <brief-dir> [--locale en|zh]
   serve [--config config.json]
@@ -48,15 +51,17 @@ async function main() {
   const { values: v, positionals: p } = parseArgs({ allowPositionals: true, options: {
     config: { type: 'string', default: 'config.json' }, locale: { type: 'string' }, kind: { type: 'string', default: 'daily' },
     input: { type: 'string' }, date: { type: 'string' }, due: { type: 'boolean' }, send: { type: 'boolean' },
+    sources: { type: 'string' }, detail: { type: 'string' }, 'ollama-model': { type: 'string' },
     platform: { type: 'string' }, out: { type: 'string', default: 'schedules' }, help: { type: 'boolean', short: 'h' }
   } });
   if (v.locale && ['en', 'zh'].includes(v.locale)) outputLocale = v.locale;
   const command = p[0] || 'help';
   if (v.help || command === 'help') { console.log(help(commandStrings(outputLocale))); return; }
-  if (!['init', 'run', 'validate', 'render', 'serve', 'push', 'schedule'].includes(command)) throw new Error('Unknown command; use help');
+  if (!['init', 'run', 'validate', 'render', 'serve', 'push', 'schedule', 'check-ai'].includes(command)) throw new Error('Unknown command; use help');
   if (p.length > (['validate', 'render', 'push'].includes(command) ? 2 : 1)) throw new Error('Unexpected positional argument');
   if (v.locale && !['en', 'zh'].includes(v.locale)) throw new Error('locale must be en|zh');
-  if (command === 'init') { initConfig(v.config, v.locale); console.log(commandStrings(outputLocale).created); return; }
+  if (v.detail !== undefined) readDetail(v.detail);
+  if (command === 'init') { initConfig(v.config, v.locale, { detail: v.detail, ollamaModel: v['ollama-model'] }); console.log(commandStrings(outputLocale).created); return; }
   if (['validate', 'render', 'push'].includes(command)) {
     if (!p[1]) throw new Error('brief-dir is required');
     const dir = path.resolve(p[1]);
@@ -72,7 +77,8 @@ async function main() {
   const cfg = configuration(v.config, v.locale);
   if (v.locale) cfg.locale = v.locale;
   outputLocale = cfg.locale;
-  if (command === 'run') { console.log(JSON.stringify(await runBrief(cfg, { kind: v.kind, date: v.date, input: v.input, due: v.due }), null, 2)); return; }
+  if (command === 'check-ai') { console.log(JSON.stringify(await checkLocalAi(cfg.provider), null, 2)); return; }
+  if (command === 'run') { console.log(JSON.stringify(await runBrief(cfg, { kind: v.kind, date: v.date, input: v.input, sources: v.sources, detail: v.detail, due: v.due }), null, 2)); return; }
   if (command === 'schedule') { console.log(JSON.stringify(writeSchedules(cfg, v.platform, v.out), null, 2)); return; }
   const { server, origin } = await startServer(cfg);
   console.log(commandStrings(outputLocale).serverLabel + ': ' + origin);

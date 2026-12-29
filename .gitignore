@@ -1,6 +1,8 @@
 node_modules/
 .world-brief/
 config.json
+ollama.json
+public-sources.json
 .env
 .env.*
 !.env.example
